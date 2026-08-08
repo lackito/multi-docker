@@ -1,11 +1,11 @@
-FROM node:lts-alpine AS builder
-WORKDIR /app
-COPY package.json .
+FROM node:lts-alpine as builder
+WORKDIR '/app'
+COPY ./package.json ./
 RUN npm install
 COPY . .
-CMD npm run build
+RUN npm run build
 
-FROM nginx:26-alpine
+FROM nginx
 EXPOSE 3000
 COPY ./nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/build /usr/share/nginx/html

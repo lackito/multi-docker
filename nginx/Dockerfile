@@ -1,2 +1,2 @@
-FROM nginx:26-alpine
+FROM nginx
 COPY ./default.conf /etc/nginx/conf.d/default.conf

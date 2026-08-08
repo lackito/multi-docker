@@ -1,18 +1,21 @@
+version: '3'
 services:
   postgres:
-    image: postgres:latest
+    image: 'postgres:latest'
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: blog
-    ports:
-      - "5432:5432"
-
+      - POSTGRES_PASSWORD=postgres_password
   redis:
-    image: redis:latest
+    image: 'redis:latest'
+  nginx:
+    depends_on:
+      - api
+      - client
+    restart: always
+    build:
+      dockerfile: Dockerfile.dev
+      context: ./nginx
     ports:
-      - "6379:6379"
-
+      - '3050:80'
   api:
     build:
       dockerfile: Dockerfile.dev
@@ -20,39 +23,23 @@ services:
     volumes:
       - /app/node_modules
       - ./server:/app
-    ports:
-      - "5000:5000"
     environment:
       - REDIS_HOST=redis
       - REDIS_PORT=6379
-      - PGHOST=postgres
-      - PGPORT=5432
       - PGUSER=postgres
-      - PGPASSWORD=postgres
-      - PGDATABASE=blog
-
-  nginx:
-    restart: always
-    build:
-      dockerfile: Dockerfile.dev
-      context: ./nginx    
-    ports:
-      - "3050:80"
-    depends_on:
-      - client
-      - api
-  
+      - PGHOST=postgres
+      - PGDATABASE=postgres
+      - PGPASSWORD=postgres_password
+      - PGPORT=5432
   client:
+    environment:
+      - WDS_SOCKET_PORT=0
     build:
       dockerfile: Dockerfile.dev
       context: ./client
-    environment:
-      - WDS_SOCKET_PORT=0
     volumes:
       - /app/node_modules
       - ./client:/app
-    ports:
-      - "3000:3000"
   worker:
     build:
       dockerfile: Dockerfile.dev
